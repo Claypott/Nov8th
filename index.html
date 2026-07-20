@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0D1424" />
+<title>Half Marathon — 8 Nov</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink:#0D1424; --card:#161F38; --card2:#1C2745; --line:#26325A;
+    --volt:#D9F45B; --coral:#FF6B57; --text:#F2F6FF; --mute:#8C99B8;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--ink); color:var(--text); font-family:'Barlow',system-ui,sans-serif; }
+  .wrap { max-width:480px; margin:0 auto; padding:20px 16px calc(48px + env(safe-area-inset-bottom)); }
+  .disp { font-family:'Barlow Condensed',system-ui; letter-spacing:.01em; }
+  .num { font-variant-numeric:tabular-nums; }
+  .eyebrow { color:var(--mute); font-size:12px; text-transform:uppercase; letter-spacing:.14em; }
+  .eyebrow.sm { font-size:11px; letter-spacing:.12em; }
+  button { cursor:pointer; font-family:inherit; }
+  input, textarea { font-family:inherit; }
+  input:focus, textarea:focus { outline:2px solid var(--volt); outline-offset:1px; }
+  .headrow { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:6px; }
+  .bignum { font-size:40px; font-weight:800; line-height:1; }
+  .track { position:relative; height:10px; background:var(--card2); border-radius:6px; }
+  .fill { position:absolute; inset:0; background:var(--volt); border-radius:6px; transition:width .4s; }
+  .marker { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); opacity:.9; }
+  .runner { position:absolute; top:-4px; width:18px; height:18px; border-radius:50%; background:var(--text); border:4px solid var(--volt); transition:left .4s; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:10px; }
+  .daycard { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:8px; }
+  .daycard.today { background:var(--card2); border-color:var(--volt); }
+  .tmw { background:var(--card2); border-radius:14px; padding:12px 16px; margin-bottom:20px; display:flex; gap:10px; align-items:baseline; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tab { flex:1; padding:10px 0; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--mute); font-weight:600; font-size:14px; }
+  .tab.on { border-color:var(--volt); background:var(--volt); color:var(--ink); }
+  .navbtn { background:transparent; border:1px solid var(--line); color:var(--text); border-radius:10px; width:40px; height:40px; font-size:16px; }
+  .callout { border-radius:12px; padding:10px 14px; margin-bottom:10px; font-size:13px; }
+  .row { display:flex; align-items:center; gap:12px; padding:5px 0; }
+  .row.big { padding:8px 0; }
+  .check { width:24px; height:24px; min-width:24px; border-radius:7px; border:2px solid var(--line); background:transparent; display:grid; place-items:center; color:var(--ink); font-size:14px; font-weight:800; padding:0; }
+  .check.on { background:var(--volt); border-color:var(--volt); }
+  .check.on.gym { background:var(--coral); border-color:var(--coral); }
+  .rowbody { background:transparent; border:none; text-align:left; color:var(--text); flex:1; display:flex; align-items:center; gap:8px; padding:0; }
+  .rowbody .lbl { font-weight:600; font-size:14px; }
+  .row.big .rowbody .lbl { font-size:16px; }
+  .rowbody .det { color:var(--mute); font-size:12px; display:block; }
+  .row.big .rowbody .det { font-size:14px; }
+  .done-txt { opacity:.55; } .done-txt .lbl { text-decoration:line-through; }
+  .weekbtn { width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:8px; color:var(--text); }
+  .weekbtn.cur { background:var(--card2); border-color:var(--volt); }
+  .overlay { position:fixed; inset:0; background:var(--ink); z-index:50; overflow-y:auto; }
+  .exercise { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; }
+  .setrow { display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+  .smallin { width:74px; background:var(--ink); border:1px solid var(--line); border-radius:9px; color:var(--text); padding:8px 10px; font-size:15px; text-align:center; }
+  .field { display:block; flex:1; }
+  .field input, .field textarea { width:100%; background:var(--card); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:10px 12px; font-size:15px; }
+  .timerbox { background:var(--card2); border-radius:14px; padding:14px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+  .presets { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:190px; }
+  .preset { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:9px; padding:7px 10px; font-size:13px; font-weight:600; }
+  .preset.on { background:var(--volt); color:var(--ink); }
+  .stopbtn { background:transparent; color:var(--coral); border:1px solid var(--coral); border-radius:9px; padding:7px 10px; font-size:13px; font-weight:600; }
+  .completebtn { width:100%; margin-top:18px; padding:14px 0; border-radius:12px; border:none; background:var(--volt); color:var(--ink); font-weight:700; font-size:16px; }
+  .completebtn.undone { background:var(--card2); color:var(--volt); }
+  .steps div { display:flex; gap:10px; margin-bottom:10px; }
+  .steps div:last-child { margin-bottom:0; }
+  .hint { color:var(--mute); font-size:12px; text-align:center; margin-top:4px; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .pulse { animation:pulse 1s infinite; color:var(--coral) !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<div id="root" class="wrap"></div>
+<script>
+/* ————— Plan data ————— */
+const START = new Date(2026, 6, 20), RACE = new Date(2026, 10, 8);
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const RUNS = [
+ {tue:"4k easy + 4×20s strides",thu:"4k easy",sat:"6k easy",sun:null,total:14},
+ {tue:"5k easy + strides",thu:"4k easy",sat:"7k easy",sun:null,total:16},
+ {tue:"5k easy + strides",thu:"5k easy",sat:"8k easy",sun:"3k recovery",total:21},
+ {tue:"4k easy",thu:"4k easy",sat:"6k easy",sun:null,total:14,cutback:true},
+ {tue:"5×2 min hard / 2 min jog",thu:"5k easy",sat:"9k easy",sun:"3k recovery",total:23},
+ {tue:"3×5 min tempo / 2 min jog",thu:"5k easy",sat:"10k easy",sun:"3k recovery",total:25},
+ {tue:"6×2 min hard / 90s jog",thu:"6k easy",sat:"11k easy",sun:"4k recovery",total:27},
+ {tue:"2×5 min tempo",thu:"4k easy",sat:"5k TIME TRIAL",sun:null,total:18,cutback:true,trial:true},
+ {tue:"20 min continuous tempo",thu:"6k easy",sat:"12k easy",sun:"4k recovery",total:30},
+ {tue:"4×1k @ goal pace / 90s jog",thu:"6k easy",sat:"14k, last 3k @ goal pace",sun:"4k recovery",total:33},
+ {tue:"25 min tempo",thu:"7k easy",sat:"15k easy",sun:"4k recovery",total:35},
+ {tue:"3×1k @ goal pace",thu:"5k easy",sat:"10k easy",sun:null,total:24,cutback:true},
+ {tue:"5×1k @ goal pace / 90s jog",thu:"7k easy",sat:"18k, last 5k @ goal pace",sun:"4k recovery",total:38,peak:true},
+ {tue:"3×1k @ goal pace",thu:"5k easy",sat:"12k easy",sun:null,total:20},
+ {tue:"2×1k @ goal pace",thu:"4k easy",sat:"8k w/ 2k @ goal pace",sun:null,total:14},
+ {tue:"3k easy + 3×1 min @ goal pace",thu:"3k easy w/ strides",sat:null,sun:"RACE DAY — 21.1k",total:27,race:true},
+];
+const GYM = {
+ Push:[{n:"Barbell / DB bench press",s:4,r:"6–8"},{n:"Seated overhead press",s:3,r:"8–10"},{n:"Incline DB press",s:3,r:"8–12"},{n:"Lateral raises",s:3,r:"12–15"},{n:"Triceps extension",s:3,r:"10–12"},{n:"Dips",s:2,r:"max"}],
+ Legs:[{n:"Back / goblet squat",s:3,r:"6–8"},{n:"Romanian deadlift",s:3,r:"8–10"},{n:"Bulgarian split squat",s:2,r:"10 / leg"},{n:"Hip thrust",s:3,r:"10–12"},{n:"Standing calf raises",s:3,r:"12–15"},{n:"Hanging leg raise / plank",s:3,r:"hold / max"}],
+ Pull:[{n:"Pull-ups / lat pulldown",s:4,r:"6–10"},{n:"Barbell / supported row",s:3,r:"8–10"},{n:"Single-arm DB row",s:3,r:"10 / side"},{n:"Face pulls",s:3,r:"12–15"},{n:"Rear delt flyes",s:2,r:"12–15"},{n:"Biceps curls",s:3,r:"10–12"}],
+};
+const GYM_INTENT = {
+ Push:"Chest, shoulders and triceps. Push hard here — this and Pull are where the silhouette gets built. Add weight or a rep every week if the top set felt solid.",
+ Legs:"Shape and strength without wrecking your running. Every set stops 2–3 reps short of failure — running gives your legs all the extra volume they need.",
+ Pull:"Back width, rear delts, biceps. The rear delt and face pull work also keeps your shoulders healthy for running posture.",
+};
+const phaseOf = w => w<=4?"Base":w<=8?"Build 1":w<=13?"Build 2":"Taper";
+function gymPlanFor(label, week){
+ let list = GYM[label]||[], note = null;
+ if(label==="Legs" && week>=9 && week<=13){
+   list = list.filter(e=>/squat|deadlift|calf/i.test(e.n) && !/split/i.test(e.n));
+   note = "Peak running weeks — trimmed to squat, RDL and calves.";
+ }
+ if(week>=14){
+   list = list.map(e=>({...e, s:Math.min(e.s, week===16?2:3)}));
+   note = week===16 ? "Race week — light weights, nowhere near failure." : "Taper — reduced sets, stop 2–3 reps short of failure.";
+ }
+ return {list, note};
+}
+function buildWeek(w){
+ const r = RUNS[w-1], s = [];
+ const add=(day,kind,label,detail,extra={})=>s.push({id:`w${w}-${day}-${label.replace(/[^a-z]/gi,"")}`,week:w,day,kind,label,detail,...extra});
+ if(w<16) add(0,"gym","Push","Chest, shoulders, triceps"); else add(0,"gym","Push","Race week — light upper only");
+ if(r.tue) add(1,"run",w===16?"Sharpener":"Quality run",r.tue);
+ if(w<16) add(1,"gym","Legs","Lower body — after the run");
+ if(r.thu) add(3,"run","Easy run",r.thu);
+ if(w<16) add(4,"gym","Pull","Back, biceps, rear delts");
+ if(r.sat) add(5,"run",r.trial?"5k time trial":"Long run",r.sat,{trial:!!r.trial});
+ if(r.sun) add(6,r.race?"race":"run",r.race?"RACE DAY":"Recovery run",r.sun,{race:!!r.race});
+ return s;
+}
+const WEEKS = Array.from({length:16},(_,i)=>buildWeek(i+1));
+const ALL = WEEKS.flat();
+const byId = Object.fromEntries(ALL.map(s=>[s.id,s]));
+
+function runGuide(s){
+ const d = s.detail.toLowerCase(), g = {title:s.detail, steps:[], feel:""};
+ if(s.race){ g.feel="The day you trained 16 weeks for.";
+  g.steps=["Breakfast you've practised on long runs, 2–3 hrs before. Nothing new today.",
+   "First 5k: 5–10s/km SLOWER than goal pace. Everyone around you will go out too fast — let them.",
+   "5–16k: settle into goal rhythm. Relax shoulders, count people you reel in.",
+   "16k onward: this is what the goal-pace long run finishes were for. Empty the tank over the last 3k.",
+   "Goal pace if sub-1:45 is on: 4:55–5:00/km."];
+ } else if(s.trial){ g.feel="Race rehearsal — this sets your training paces for the rest of the block.";
+  g.steps=["Warm up properly: 15 min easy + 4 strides.",
+   "Flat route or track. Even pacing — the first km should NOT be your fastest.",
+   "Push the last km hard. Log your time below.",
+   "≤25:00 → sub-1:45 is live (goal pace 4:55–5:00/km). 25–27 → target 1:50–1:55."];
+ } else if(d.includes("tempo")){ g.feel="Comfortably hard — short sentences only. Roughly 5:40–6:00/km early in the block.";
+  g.steps=["10 min easy warm-up.","Tempo effort as written. Hold a steady, controlled discomfort — if you're gasping, it's too fast.","5–10 min easy cool-down."];
+ } else if(d.includes("goal pace")&&(d.includes("×")||d.includes("min"))&&!d.includes("last")){ g.feel="Rehearsing race rhythm — 4:55–5:00/km if sub-1:45 is the target.";
+  g.steps=["10 min easy warm-up + 2 strides.","Run each rep at goal pace — metronomic, not heroic. Same split every rep.","Jog recoveries slowly, fully.","5–10 min easy cool-down."];
+ } else if(d.includes("hard")){ g.feel="Current 5k effort or slightly faster. Hard but repeatable — last rep same speed as the first.";
+  g.steps=["10 min easy warm-up + 2–3 strides.","Reps as written. Tall posture, quick feet.","Recovery jogs genuinely slow — they're for recovering.","5–10 min easy cool-down."];
+ } else if(d.includes("last")&&d.includes("goal pace")||d.includes("w/ 2k")){ g.feel="The most race-specific session in the plan — goal pace on tired legs.";
+  g.steps=["Run the first section fully easy — patience is the workout.","Lift to goal pace (4:55–5:00/km) for the final section. Hard but controlled.","Practise your race fuelling: drink, and take a gel if you're out over 75 min."];
+ } else if(s.label==="Long run"){ g.feel="Slowest pace of the week — time on feet is the point, not speed.";
+  g.steps=["Fully conversational the whole way. Slower than feels necessary.","Over 75 min? Practise drinking and fuelling — race day is not the day to experiment.","Finish feeling like you had 2k left in you."];
+ } else if(d.includes("recovery")){ g.feel="The easiest running of the week. Ignore pace completely.";
+  g.steps=["Shuffle-jog. If your watch embarrasses you, it's perfect.","Cut it short if legs feel beaten up — this run is optional insurance, not a test."];
+ } else { g.feel="Easy aerobic running — fully conversational, roughly 6:45–7:15/km to start.";
+  g.steps=["If you can't speak full sentences, slow down. Easy runs build the engine.",
+   d.includes("strides")?"Finish with strides: relaxed 20s accelerations to ~90% effort, walk back fully between each. Smooth and tall, never straining.":"Pace matters less than consistency. Bank the time on feet."];
+ }
+ return g;
+}
+
+/* ————— State ————— */
+let S; try { S = JSON.parse(localStorage.getItem("hm-data")) || {done:{},logs:{}}; } catch(e){ S = {done:{},logs:{}}; }
+S.done = S.done||{}; S.logs = S.logs||{};
+let saveT; const persist = ()=>{ clearTimeout(saveT); saveT = setTimeout(()=>localStorage.setItem("hm-data",JSON.stringify(S)),300); };
+const strip = d => new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const dayDiff = (a,b)=>Math.round((strip(a)-strip(b))/864e5);
+const clampN = (n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const now = new Date();
+const offset = dayDiff(now,START);
+const curWeek = clampN(Math.floor(offset/7)+1,1,16);
+const todayDow = (now.getDay()+6)%7;
+let UI = { tab:"week", viewWeek:curWeek, open:null };
+let timer = { secs:0, left:0, int:null };
+
+const esc = t => String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function weekDates(w){
+ const mon = new Date(START); mon.setDate(mon.getDate()+(w-1)*7);
+ const sun = new Date(mon); sun.setDate(sun.getDate()+6);
+ const f = d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+ return `${f(mon)} – ${f(sun)}`;
+}
+const sessionsOn = (w,d)=> (w>=1&&w<=16) ? WEEKS[w-1].filter(s=>s.day===d) : [];
+function lastGymLog(session, exName){
+ for(let w=session.week-1; w>=1; w--){
+   const prev = WEEKS[w-1].find(s=>s.kind==="gym"&&s.label===session.label);
+   if(!prev) continue;
+   const sets = S.logs[prev.id]?.sets?.[exName];
+   if(sets && sets.some(st=>st.w||st.r)) return {week:w, sets:sets.filter(st=>st.w||st.r)};
+ }
+ return null;
+}
+
+/* ————— Render ————— */
+function rowHTML(s, big){
+ const on = !!S.done[s.id];
+ const gym = s.kind==="gym";
+ return `<div class="row ${big?"big":""}">
+   <button class="check ${on?"on":""} ${gym?"gym":""}" data-toggle="${s.id}" aria-label="toggle">${on?"✓":""}</button>
+   <button class="rowbody" data-open="${s.id}">
+     <span class="${on?"done-txt":""}" style="flex:1">
+       <span class="lbl">${esc(s.label)}</span>
+       <span class="det">${esc(s.detail)}</span>
+     </span>
+     <span style="font-size:16px;color:var(--mute)">›</span>
+   </button>
+ </div>`;
+}
+
+function mainHTML(){
+ const total = ALL.length, done = ALL.filter(s=>S.done[s.id]).length;
+ const pct = Math.round(done/total*100);
+ const daysToRace = Math.max(0, dayDiff(RACE, now));
+ const today = sessionsOn(curWeek, todayDow);
+ const tmwDow = (todayDow+1)%7;
+ const tmw = sessionsOn(tmwDow===0?curWeek+1:curWeek, tmwDow);
+ const wr = RUNS[UI.viewWeek-1], wk = WEEKS[UI.viewWeek-1];
+
+ let h = `
+ <div class="headrow">
+   <div><div class="eyebrow">Half marathon · 8 Nov</div>
+     <div class="disp bignum">WEEK ${curWeek}<span style="color:var(--mute);font-weight:600">/16</span></div></div>
+   <div style="text-align:right"><div class="disp num bignum" style="color:var(--volt)">${daysToRace}</div>
+     <div class="eyebrow">days to go</div></div>
+ </div>
+ <div style="color:var(--mute);font-size:13px;margin-bottom:16px">${phaseOf(curWeek)} phase · ${done}/${total} sessions banked</div>
+ <div style="margin-bottom:20px">
+   <div class="track">
+     <div class="fill" style="width:${pct}%"></div>
+     <div class="marker" style="left:25%"></div><div class="marker" style="left:50%"></div><div class="marker" style="left:75%"></div>
+     <div class="runner" style="left:calc(${pct}% - 7px)"></div>
+   </div>
+   <div class="num" style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--mute)">
+     <span>START</span><span>${pct}% complete</span><span style="color:var(--volt);font-weight:600">21.1K</span>
+   </div>
+ </div>
+ <div class="card">
+   <div class="eyebrow" style="color:var(--volt);margin-bottom:8px">Today · ${DAYS[todayDow]}</div>
+   ${today.length ? today.map(s=>rowHTML(s,true)).join("") : `<div style="color:var(--mute);font-size:15px">Rest day — recovery is training. Golf counts.</div>`}
+ </div>
+ ${tmw.length ? `<div class="tmw"><span class="eyebrow" style="color:var(--coral);white-space:nowrap">Tomorrow</span>
+   <span style="font-size:14px">${tmw.map(s=>esc(s.label)+(s.kind!=="gym"?" — "+esc(s.detail):"")).join("  ·  ")}</span></div>` : ""}
+ <div class="tabs">
+   <button class="tab ${UI.tab==="week"?"on":""}" data-tab="week">This week</button>
+   <button class="tab ${UI.tab==="plan"?"on":""}" data-tab="plan">Full plan</button>
+ </div>`;
+
+ if(UI.tab==="week"){
+   h += `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+     <button class="navbtn" data-nav="-1">←</button>
+     <div style="text-align:center">
+       <div class="disp" style="font-size:22px;font-weight:800">WEEK ${UI.viewWeek} <span style="color:var(--mute);font-weight:600;font-size:15px">· ${phaseOf(UI.viewWeek)}</span></div>
+       <div class="num" style="color:var(--mute);font-size:12px">${weekDates(UI.viewWeek)} · ~${wr.total}k${wr.cutback?" · cutback":wr.peak?" · peak":""}</div>
+     </div>
+     <button class="navbtn" data-nav="1">→</button>
+   </div>`;
+   if(wr.trial) h += `<div class="callout" style="border:1px solid var(--volt);color:var(--volt)">Decision week — 5k time trial Saturday. ≤25:00 → chase sub-1:45. 25–27 → target 1:50–1:55.</div>`;
+   if(wr.race) h += `<div class="callout" style="border:1px solid var(--coral);color:var(--coral)">Race week. Nothing hard after Wednesday. Trust the taper.</div>`;
+   for(let d=0; d<7; d++){
+     const ss = wk.filter(s=>s.day===d);
+     const isToday = UI.viewWeek===curWeek && d===todayDow;
+     h += `<div class="daycard ${isToday?"today":""}">
+       <div class="eyebrow sm" style="${isToday?"color:var(--volt);":""}margin-bottom:${ss.length?6:0}px">${DAYS[d]}${isToday?" · today":""}</div>
+       ${ss.length ? ss.map(s=>rowHTML(s)).join("") : `<div style="color:var(--mute);font-size:13px">Rest${d===2?" · golf fine":""}</div>`}
+     </div>`;
+   }
+   h += `<div class="hint">Tap a session for the full workout, logging and timers.</div>`;
+ } else {
+   h += WEEKS.map((sessions,i)=>{
+     const w = i+1, d = sessions.filter(s=>S.done[s.id]).length, r = RUNS[i];
+     return `<button class="weekbtn ${w===curWeek?"cur":""}" data-goweek="${w}">
+       <div style="display:flex;justify-content:space-between;align-items:baseline">
+         <span class="disp" style="font-size:17px;font-weight:800">W${w} <span style="color:var(--mute);font-weight:600;font-size:13px">${phaseOf(w)}</span></span>
+         <span class="num" style="font-size:12px;color:${d===sessions.length?"var(--volt)":"var(--mute)"}">${d}/${sessions.length} ✓</span>
+       </div>
+       <div class="num" style="font-size:12px;color:var(--mute);margin-top:2px">~${r.total}k · long run: ${esc(r.sat||(r.race?"—":"rest"))}${r.trial?" · TIME TRIAL":r.race?" · RACE":""}</div>
+     </button>`;
+   }).join("");
+ }
+ return h;
+}
+
+function detailHTML(s){
+ const isGym = s.kind==="gym";
+ const on = !!S.done[s.id];
+ const log = S.logs[s.id] || {};
+ let h = `<div class="wrap" style="padding-bottom:64px">
+   <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+     <button class="navbtn" data-close style="width:44px">←</button>
+     <div><div class="eyebrow sm" style="color:${isGym?"var(--coral)":"var(--volt)"}">Week ${s.week} · ${DAYS[s.day]} · ${s.kind}</div>
+       <div class="disp" style="font-size:28px;font-weight:800;line-height:1.05">${esc(s.label)}</div></div>
+   </div>`;
+ if(isGym){
+   const {list, note} = gymPlanFor(s.label, s.week);
+   h += `<p style="color:var(--mute);font-size:14px;line-height:1.5;margin:0 0 8px">${GYM_INTENT[s.label]}</p>`;
+   if(note) h += `<div class="callout" style="border:1px solid var(--volt);color:var(--volt)">${note}</div>`;
+   h += `<div class="timerbox">
+     <div><div class="eyebrow sm">Rest timer</div>
+       <div id="timerDisplay" class="disp num" style="font-size:36px;font-weight:800;line-height:1.1">1:30</div></div>
+     <div class="presets">
+       ${[60,90,120,180].map(p=>`<button class="preset num" data-timer="${p}">${Math.floor(p/60)}:${String(p%60).padStart(2,"0")}</button>`).join("")}
+       <button class="stopbtn" data-timer-stop style="display:none" id="timerStop">Stop</button>
+     </div>
+   </div>`;
+   list.forEach(ex=>{
+     const sets = (log.sets&&log.sets[ex.n]) || Array.from({length:ex.s},()=>({w:"",r:""}));
+     const last = lastGymLog(s, ex.n);
+     h += `<div class="exercise">
+       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px">
+         <span style="font-weight:600;font-size:15px">${esc(ex.n)}</span>
+         <span class="num" style="color:var(--mute);font-size:12px">${ex.s} × ${esc(ex.r)}</span>
+       </div>
+       ${last ? `<div class="num" style="color:var(--volt);font-size:12px;margin-bottom:8px">Last time (W${last.week}): ${last.sets.map(st=>`${st.w||"–"}kg×${st.r||"–"}`).join("  ")}</div>`
+              : `<div style="color:var(--mute);font-size:12px;margin-bottom:8px">First logged session — set your baseline.</div>`}
+       ${sets.map((st,i)=>`<div class="setrow">
+         <span class="num" style="color:var(--mute);font-size:12px;min-width:34px">Set ${i+1}</span>
+         <input class="smallin num" placeholder="kg" inputmode="decimal" value="${esc(st.w)}" data-set="${esc(ex.n)}|${i}|w|${ex.s}">
+         <span style="color:var(--mute)">×</span>
+         <input class="smallin num" placeholder="reps" inputmode="numeric" value="${esc(st.r)}" data-set="${esc(ex.n)}|${i}|r|${ex.s}">
+       </div>`).join("")}
+     </div>`;
+   });
+ } else {
+   const g = runGuide(s);
+   h += `<div class="disp" style="font-size:19px;font-weight:800;color:var(--volt);margin-bottom:6px">${esc(g.title)}</div>
+   <p style="font-size:14px;line-height:1.5;margin:0 0 12px">${g.feel}</p>
+   <div class="card steps">
+     ${g.steps.map((st,i)=>`<div><span class="num" style="color:var(--volt);font-weight:700;min-width:16px">${i+1}</span><span style="font-size:14px;line-height:1.5">${st}</span></div>`).join("")}
+   </div>
+   <div class="disp" style="font-size:17px;font-weight:800;margin-bottom:8px">LOG IT</div>
+   <div style="display:flex;gap:8px;margin-bottom:8px">
+     <label class="field"><span class="eyebrow sm" style="display:block;margin-bottom:4px">Time (mm:ss)</span>
+       <input value="${esc(log.time||"")}" data-runlog="time"></label>
+     <label class="field"><span class="eyebrow sm" style="display:block;margin-bottom:4px">Distance (km)</span>
+       <input value="${esc(log.dist||"")}" inputmode="decimal" data-runlog="dist"></label>
+   </div>
+   <label class="field"><span class="eyebrow sm" style="display:block;margin-bottom:4px">Notes — how did it feel?</span>
+     <textarea rows="3" data-runlog="notes">${esc(log.notes||"")}</textarea></label>`;
+ }
+ h += `<button class="completebtn ${on?"undone":""}" data-toggle-detail="${s.id}">${on?"✓ Completed — tap to undo":"Mark session complete"}</button></div>`;
+ return h;
+}
+
+const root = document.getElementById("root");
+function render(){
+ stopTimer();
+ if(UI.open){
+   root.classList.remove("wrap"); root.className="overlay";
+   root.innerHTML = detailHTML(byId[UI.open]);
+ } else {
+   root.className = "wrap";
+   root.innerHTML = mainHTML();
+ }
+ window.scrollTo(0,0);
+}
+
+/* ————— Timer ————— */
+function stopTimer(){ if(timer.int) clearInterval(timer.int); timer = {secs:0,left:0,int:null}; }
+function startTimer(p){
+ stopTimer();
+ timer.secs = p; timer.left = p;
+ paintTimer();
+ timer.int = setInterval(()=>{
+   timer.left--;
+   if(timer.left<=0){
+     clearInterval(timer.int); timer.int=null;
+     if(navigator.vibrate) navigator.vibrate([200,100,200]);
+     paintTimer(true);
+   } else paintTimer();
+ },1000);
+ const stop = document.getElementById("timerStop"); if(stop) stop.style.display="";
+}
+function paintTimer(done){
+ const el = document.getElementById("timerDisplay"); if(!el) return;
+ if(done){ el.textContent="GO"; el.classList.add("pulse"); return; }
+ el.classList.remove("pulse");
+ el.style.color = timer.int ? "var(--volt)" : "var(--text)";
+ const s = timer.left;
+ el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+ document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("on", timer.int && +b.dataset.timer===timer.secs));
+}
+
+/* ————— Events ————— */
+root.addEventListener("click", e=>{
+ const t = e.target.closest("[data-toggle],[data-open],[data-tab],[data-nav],[data-goweek],[data-close],[data-timer],[data-timer-stop],[data-toggle-detail]");
+ if(!t) return;
+ if(t.dataset.toggle!==undefined && t.dataset.toggle!==""){ const id=t.dataset.toggle; S.done[id]=!S.done[id]; if(!S.done[id]) delete S.done[id]; persist(); render(); }
+ else if(t.dataset.open){ UI.open = t.dataset.open; render(); }
+ else if(t.dataset.tab){ UI.tab = t.dataset.tab; render(); }
+ else if(t.dataset.nav){ UI.viewWeek = clampN(UI.viewWeek + +t.dataset.nav, 1, 16); render(); }
+ else if(t.dataset.goweek){ UI.viewWeek = +t.dataset.goweek; UI.tab="week"; render(); }
+ else if(t.dataset.close!==undefined){ UI.open = null; persist(); render(); }
+ else if(t.dataset.timer){ startTimer(+t.dataset.timer); }
+ else if(t.dataset.timerStop!==undefined){ stopTimer(); paintTimer(); const st=document.getElementById("timerStop"); if(st) st.style.display="none"; }
+ else if(t.dataset.toggleDetail){ const id=t.dataset.toggleDetail; S.done[id]=!S.done[id]; if(!S.done[id]) delete S.done[id]; persist(); render(); UI.open=id; render(); }
+});
+root.addEventListener("input", e=>{
+ const el = e.target;
+ if(el.dataset.set){
+   const [ex,i,key,count] = el.dataset.set.split("|");
+   const id = UI.open;
+   S.logs[id] = S.logs[id]||{}; S.logs[id].sets = S.logs[id].sets||{};
+   if(!S.logs[id].sets[ex]) S.logs[id].sets[ex] = Array.from({length:+count},()=>({w:"",r:""}));
+   S.logs[id].sets[ex][+i][key] = el.value;
+   persist();
+ } else if(el.dataset.runlog){
+   const id = UI.open;
+   S.logs[id] = S.logs[id]||{};
+   S.logs[id][el.dataset.runlog] = el.value;
+   persist();
+ }
+});
+
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
